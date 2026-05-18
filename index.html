@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAM — COACHING PORTAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0808;--card:#160C0C;--card2:#1C1010;
+  --border:#301818;--text:#E8D8C8;--sub:#806858;
+  --canvas:#C8A870;--canvas2:#DEC090;--leather:#8B4520;
+  --red:#C02020;--red2:#E03030;--blue:#204080;
+  --white:#F4EFEA;--rope:#B86020;--dim:#0C0606;
+  --dark:#080404;--sweat:#A08070;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Barlow Condensed',sans-serif;overflow-x:hidden;min-height:100vh}
+
+/* LOADER — corner stool, round bell */
+#loader{position:fixed;inset:0;z-index:9999;background:#080404;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease}
+#loader.out{opacity:0;pointer-events:none}
+.ld-canvas-bg{position:absolute;inset:0;
+background:linear-gradient(135deg,rgba(200,168,112,0.04) 25%,transparent 25%) -20px 0,
+linear-gradient(225deg,rgba(200,168,112,0.04) 25%,transparent 25%) -20px 0,
+linear-gradient(315deg,rgba(200,168,112,0.04) 25%,transparent 25%),
+linear-gradient(45deg,rgba(200,168,112,0.04) 25%,transparent 25%);
+background-size:40px 40px;pointer-events:none}
+.ld-round{font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,4.5vw,28px);letter-spacing:10px;color:var(--canvas);text-align:center;animation:roundIn .5s forwards}
+@keyframes roundIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:none}}
+.ld-bell-icon{font-size:44px;margin-bottom:8px;animation:dingDing 1s ease-in-out infinite}
+@keyframes dingDing{0%,100%{transform:scale(1)}40%{transform:scale(1.1) rotate(-5deg)}60%{transform:scale(1.1) rotate(5deg)}}
+.ld-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,16vw,88px);letter-spacing:6px;color:var(--white);text-align:center;margin-top:4px;text-shadow:2px 2px 0 rgba(192,32,32,0.3)}
+.ld-gym{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--sub);text-align:center;margin-top:8px}
+.ld-bar-wrap{width:220px;height:5px;background:#1A0C0C;margin-top:28px;overflow:hidden;position:relative}
+.ld-bar{height:100%;width:0;background:linear-gradient(90deg,var(--leather),var(--red),var(--canvas2));animation:ldBar 2s cubic-bezier(.16,1,.3,1) .3s forwards}
+@keyframes ldBar{to{width:100%}}
+.ld-corner{width:220px;height:3px;background:repeating-linear-gradient(90deg,var(--red) 0,var(--red) 10px,var(--blue) 10px,var(--blue) 20px);margin-top:4px}
+.ld-pct{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--canvas2);letter-spacing:4px;margin-top:10px;text-align:center}
+.ld-trainer{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--sub);text-align:center;margin-top:4px;animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* CANVAS TEXTURE */
+.canvas-tex{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.03;
+background-image:linear-gradient(rgba(200,168,112,1) 1px,transparent 1px),
+linear-gradient(90deg,rgba(200,168,112,1) 1px,transparent 1px);
+background-size:30px 30px}
+
+/* CORNER ROPES */
+.corner-deco{position:fixed;top:0;left:0;right:0;height:5px;pointer-events:none;z-index:9;
+background:repeating-linear-gradient(90deg,var(--red) 0,var(--red) 20px,var(--white) 20px,var(--white) 40px,var(--blue) 40px,var(--blue) 60px,var(--white) 60px,var(--white) 80px)}
+
+header{position:relative;z-index:10;border-bottom:3px solid var(--red)}
+.h-top{background:rgba(14,8,8,0.98);padding:8px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--sub)}
+.h-gym{color:var(--canvas);display:flex;align-items:center;gap:6px}
+.h-dot{width:5px;height:5px;background:var(--red);border-radius:50%;box-shadow:0 0 6px var(--red);animation:blink 2s infinite}
+.hero-block{background:linear-gradient(170deg,rgba(14,8,8,0.98),rgba(22,12,12,0.95));padding:20px 16px;position:relative;overflow:hidden}
+.hero-block::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,var(--red) 0,var(--red) 15px,var(--white) 15px,var(--white) 30px,var(--blue) 30px,var(--blue) 45px,var(--white) 45px,var(--white) 60px)}
+.gym-badge{display:inline-flex;align-items:center;gap:6px;background:var(--leather);color:var(--canvas2);font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:4px;padding:4px 12px;margin-bottom:12px;margin-top:10px;border:1px solid var(--canvas)}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,19vw,100px);line-height:.82;letter-spacing:4px;color:var(--white);text-shadow:3px 3px 0 rgba(192,32,32,0.3)}
+.hero-record{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--sub);margin-top:8px}
+.hero-class{font-size:14px;font-weight:900;letter-spacing:3px;color:var(--canvas2);margin-top:4px;text-transform:uppercase}
+
+/* PUNCH COUNTER */
+.punch-counter{padding:14px 16px;background:rgba(14,8,8,0.98);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.pc-block{text-align:center}
+.pc-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--canvas2);line-height:1;text-shadow:0 0 10px rgba(200,168,112,0.3)}
+.pc-lbl{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:3px;color:var(--sub);margin-top:3px}
+.pc-divider{width:1px;height:40px;background:var(--border)}
+
+.tabs{display:flex;overflow-x:auto;background:var(--dim);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:100}
+.tab{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:4px;color:var(--sub);padding:12px 16px;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;transition:color .2s}
+.tab.on{color:var(--canvas2);border-color:var(--red)}
+.tab-panel{display:none;padding:16px;animation:ippoIn .3s ease forwards}
+.tab-panel.on{display:block}
+@keyframes ippoIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--border);margin-bottom:12px}
+.sc{background:var(--card);padding:13px 6px;text-align:center;border-top:2px solid var(--red)}
+.sc:nth-child(2){border-color:var(--canvas)}
+.sc-n{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--canvas2)}
+.sc:nth-child(2) .sc-n{color:var(--canvas)}
+.sc-l{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:2px;color:var(--sub);margin-top:2px}
+
+.coach-note{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--leather);padding:14px;margin-bottom:14px}
+.cn-lbl{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:4px;color:var(--canvas);margin-bottom:8px}
+.cn-text{font-size:14px;color:var(--sub);line-height:1.7;font-style:italic}
+.cn-text strong{color:var(--text);font-style:normal}
+
+/* ROUND TIMER VISUAL */
+.round-visual{background:var(--card);border:1px solid var(--border);padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.rv-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--canvas);margin-bottom:6px}
+.round-row{display:flex;gap:4px}
+.round-block{flex:1;height:10px;background:var(--dim);border:1px solid var(--border)}
+.round-block.done{background:var(--leather);border-color:var(--canvas)}
+.round-block.current{background:var(--red);border-color:var(--red);box-shadow:0 0 6px rgba(192,32,32,0.4)}
+.round-block.left{background:var(--dim)}
+
+.training-block{background:var(--card);border:1px solid var(--border);margin-bottom:10px;overflow:hidden}
+.tb-h{background:var(--card2);padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--red)}
+.tb-n{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px}
+.tb-badge{background:var(--leather);color:var(--canvas2);font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;padding:3px 8px}
+.ex{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--dim)}
+.ex:last-child{border-bottom:none}
+.ex-chk{width:18px;height:18px;border:2px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;transition:all .15s;border-radius:2px}
+.ex-chk.done{background:var(--red);border-color:var(--red);color:var(--white)}
+.ex-name{flex:1;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.ex-sets{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--canvas2);letter-spacing:2px}
+.ex-note{font-size:10px;color:var(--sub);margin-top:2px;font-weight:400;text-transform:none}
+
+.macro-row{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--border);margin-bottom:14px}
+.mc{background:var(--card);padding:12px 6px;text-align:center;border-top:2px solid var(--red)}
+.mc:nth-child(2){border-color:var(--canvas)}
+.mc-n{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--canvas2)}
+.mc:nth-child(2) .mc-n{color:var(--canvas)}
+.mc-l{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:2px;color:var(--sub);margin-top:2px}
+
+.recipe{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--leather);margin-bottom:12px}
+.rh{padding:14px;border-bottom:1px solid var(--border);background:var(--card2)}
+.rh-name{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--canvas2)}
+.rh-macros{display:flex;gap:12px;margin-top:8px}
+.rm{display:flex;flex-direction:column}
+.rm-n{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--canvas)}
+.rm-l{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--sub)}
+.rb{padding:14px;font-size:12px;color:var(--sub);line-height:1.75}
+.ri{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--dim);color:var(--text)}
+
+.ci-block{margin-bottom:16px}
+.ci-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--sub);display:flex;justify-content:space-between;margin-bottom:8px}
+.ci-score{color:var(--canvas2)}
+.ci-slider{width:100%;appearance:none;height:4px;background:var(--dim);outline:none}
+.ci-slider::-webkit-slider-thumb{appearance:none;width:14px;height:18px;background:var(--leather);cursor:pointer;border-radius:2px}
+.ci-area{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:14px;padding:12px;resize:none;outline:none;min-height:80px}
+.btn-sub{width:100%;background:var(--red);color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:6px;padding:16px;border:none;cursor:pointer;margin-top:14px;transition:background .2s}
+.btn-sub:hover{background:var(--leather)}
+</style>
+</head>
+<body>
+
+<div class="corner-deco"></div>
+
+<div id="loader">
+  <div class="ld-canvas-bg"></div>
+  <div class="ld-bell-icon">🔔</div>
+  <div class="ld-round">DING DING DING · ROUND 1</div>
+  <div class="ld-name">SAM</div>
+  <div class="ld-gym">SHONUFFCALEB COACHING · FAT LOSS + CONDITIONING</div>
+  <div class="ld-bar-wrap">
+    <div class="ld-bar"></div>
+  </div>
+  <div class="ld-corner"></div>
+  <div class="ld-pct" id="ldPct">0%</div>
+  <div class="ld-trainer">LOADING GYM STATS...</div>
+</div>
+
+<div class="canvas-tex"></div>
+
+<header>
+  <div class="h-top">
+    <div class="h-gym"><div class="h-dot"></div>GYM MEMBER · SAM · PORTLAND OR</div>
+    <div>PHASE 01 · WEEK 07 · FAT LOSS</div>
+  </div>
+  <div class="hero-block">
+    <div class="gym-badge">🥊 SHONUFFCALEB COACHING · CONDITIONING CLASS</div>
+    <div class="hero-name">SAM</div>
+    <div class="hero-record">ポートランド · FAT LOSS · PHASE 01 · W07</div>
+    <div class="hero-class">Fat Loss + Conditioning · 4 Days · Week 07</div>
+  </div>
+  <div class="punch-counter">
+    <div class="pc-block"><div class="pc-num">22</div><div class="pc-lbl">DAY STREAK</div></div>
+    <div class="pc-divider"></div>
+    <div class="pc-block"><div class="pc-num" style="color:var(--canvas)">71</div><div class="pc-lbl">SESSIONS TOTAL</div></div>
+    <div class="pc-divider"></div>
+    <div class="pc-block"><div class="pc-num" style="color:var(--red2)">-7.8kg</div><div class="pc-lbl">THIS PHASE</div></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw(this,'home')">CORNER</div>
+  <div class="tab" onclick="sw(this,'training')">TRAINING</div>
+  <div class="tab" onclick="sw(this,'nutrition')">FUEL</div>
+  <div class="tab" onclick="sw(this,'recipes')">RECIPES</div>
+  <div class="tab" onclick="sw(this,'checkin')">CHECK-IN</div>
+</div>
+
+<div id="home" class="tab-panel on">
+  <div class="stat-row">
+    <div class="sc"><div class="sc-n">22</div><div class="sc-l">STREAK</div></div>
+    <div class="sc"><div class="sc-n">71</div><div class="sc-l">SESSIONS</div></div>
+    <div class="sc"><div class="sc-n">-7.8kg</div><div class="sc-l">PHASE LOSS</div></div>
+    <div class="sc"><div class="sc-n">5</div><div class="sc-l">WKS LEFT</div></div>
+  </div>
+  <div class="round-visual">
+    <div class="rv-label">🥊 PHASE 01 · 12 ROUND FIGHT</div>
+    <div class="round-row">
+      <div class="round-block done"></div>
+      <div class="round-block done"></div>
+      <div class="round-block done"></div>
+      <div class="round-block done"></div>
+      <div class="round-block done"></div>
+      <div class="round-block done"></div>
+      <div class="round-block current"></div>
+      <div class="round-block left"></div>
+      <div class="round-block left"></div>
+      <div class="round-block left"></div>
+      <div class="round-block left"></div>
+      <div class="round-block left"></div>
+    </div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--sub)">ROUND 7 IN PROGRESS · 5 ROUNDS LEFT · STAY ON YOUR FEET</div>
+  </div>
+  <div class="coach-note">
+    <div class="cn-lbl">CALEB · CORNER MESSAGE</div>
+    <div class="cn-text">"Sam — <strong>7.8kg down and still standing.</strong> Round 7 is here. Most people quit in round 5. You did not. Keep your hands up. Hit the macros. Sleep 8 hours. Five rounds left and then we talk about what is next."</div>
+  </div>
+</div>
+
+<div id="training" class="tab-panel">
+  <div class="training-block">
+    <div class="tb-h"><div><div class="tb-n">WEDNESDAY — CONDITIONING</div><div style="font-size:9px;color:var(--sub);letter-spacing:2px;margin-top:2px">Round 7 · fight conditioning session</div></div><div class="tb-badge">TODAY</div></div>
+    <div class="ex"><div class="ex-chk done">✓</div><div><div class="ex-name">Barbell Squat</div><div class="ex-note">Full depth. Controlled descent.</div></div><div style="text-align:right"><div class="ex-sets">4×10</div><div style="font-size:9px;color:var(--sub)">@80kg</div></div></div>
+    <div class="ex"><div class="ex-chk done">✓</div><div><div class="ex-name">DB Romanian Deadlift</div><div class="ex-note">Hamstring tension throughout</div></div><div style="text-align:right"><div class="ex-sets">3×12</div></div></div>
+    <div class="ex"><div class="ex-chk"></div><div><div class="ex-name">Push-Up Supersets</div><div class="ex-note">Wide → standard → close — no rest between types</div></div><div style="text-align:right"><div class="ex-sets">3×max</div></div></div>
+    <div class="ex"><div class="ex-chk"></div><div><div class="ex-name">DB Row</div><div class="ex-note">Control the negative</div></div><div style="text-align:right"><div class="ex-sets">3×12</div></div></div>
+    <div class="ex"><div class="ex-chk"></div><div><div class="ex-name">30 min brisk walk</div><div class="ex-note">After training. Non-negotiable. Road work.</div></div><div style="text-align:right"><div class="ex-sets">30m</div></div></div>
+  </div>
+</div>
+
+<div id="nutrition" class="tab-panel">
+  <div class="macro-row">
+    <div class="mc"><div class="mc-n">2,000</div><div class="mc-l">CALORIES</div></div>
+    <div class="mc"><div class="mc-n">165g</div><div class="mc-l">PROTEIN</div></div>
+    <div class="mc"><div class="mc-n">170g</div><div class="mc-l">CARBS</div></div>
+    <div class="mc"><div class="mc-n">56g</div><div class="mc-l">FAT</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--leather);padding:12px 14px;display:flex;justify-content:space-between"><div><div style="font-size:14px;font-weight:700;text-transform:uppercase">Pre-Training</div><div style="font-size:11px;color:var(--sub);margin-top:2px">Eggs, oats, banana, coffee</div></div><div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--canvas2)">7AM</div></div>
+    <div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--canvas);padding:12px 14px;display:flex;justify-content:space-between"><div><div style="font-size:14px;font-weight:700;text-transform:uppercase">Lunch</div><div style="font-size:11px;color:var(--sub);margin-top:2px">Chicken, rice, vegetables</div></div><div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--canvas)">1PM</div></div>
+    <div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--sub);padding:12px 14px;display:flex;justify-content:space-between"><div><div style="font-size:14px;font-weight:700;text-transform:uppercase">Dinner</div><div style="font-size:11px;color:var(--sub);margin-top:2px">Salmon or beef, vegetables, small potato</div></div><div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--sub)">7PM</div></div>
+  </div>
+</div>
+
+<div id="recipes" class="tab-panel">
+  <div class="recipe">
+    <div class="rh">
+      <div class="rh-name">🥊 CORNER MAN CHICKEN</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--sub);margin-top:4px">FAT LOSS · 440 KCAL · FIGHT WEEK APPROVED</div>
+      <div class="rh-macros">
+        <div class="rm"><div class="rm-n">48g</div><div class="rm-l">Protein</div></div>
+        <div class="rm"><div class="rm-n" style="color:var(--canvas)">28g</div><div class="rm-l">Carbs</div></div>
+        <div class="rm"><div class="rm-n" style="color:var(--sub)">12g</div><div class="rm-l">Fat</div></div>
+      </div>
+    </div>
+    <div class="rb">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--sub);margin-bottom:8px">INGREDIENTS</div>
+      <div class="ri"><span>Chicken thigh (skinless, grilled)</span><span style="color:var(--sub)">180g</span></div>
+      <div class="ri"><span>Sweet potato (roasted)</span><span style="color:var(--sub)">120g</span></div>
+      <div class="ri"><span>Mixed greens, cucumber, lemon</span><span style="color:var(--sub)">large portion</span></div>
+      <div class="ri"><span>Hot sauce, garlic, olive oil spray</span><span style="color:var(--sub)">as desired, 1 tsp</span></div>
+      <div style="margin-top:10px">Grill chicken with garlic and paprika. Roast sweet potato. Plate it all together with the salad. Squeeze lemon over everything. No shortcuts. Fighters eat clean. The discipline at the table is the discipline in training.</div>
+    </div>
+  </div>
+</div>
+
+<div id="checkin" class="tab-panel">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:var(--canvas2);margin-bottom:4px">🥊 ROUND 7 CHECK-IN</div>
+  <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--sub);margin-bottom:22px">CALEB READS EVERY SUBMISSION · CORNER NEVER LIES</div>
+  <div class="ci-block"><div class="ci-lbl">Training quality <span class="ci-score" id="s1">8</span></div><input type="range" class="ci-slider" min="1" max="10" value="8" oninput="document.getElementById('s1').textContent=this.value"></div>
+  <div class="ci-block"><div class="ci-lbl">Nutrition adherence <span class="ci-score" id="s2">8</span></div><input type="range" class="ci-slider" min="1" max="10" value="8" oninput="document.getElementById('s2').textContent=this.value"></div>
+  <div class="ci-block"><div class="ci-lbl">Sleep quality <span class="ci-score" id="s3">7</span></div><input type="range" class="ci-slider" min="1" max="10" value="7" oninput="document.getElementById('s3').textContent=this.value"></div>
+  <div class="ci-block"><div class="ci-lbl">Energy levels <span class="ci-score" id="s4">8</span></div><input type="range" class="ci-slider" min="1" max="10" value="8" oninput="document.getElementById('s4').textContent=this.value"></div>
+  <textarea class="ci-area" style="margin-top:10px" placeholder="Tell Caleb how round 7 went. The corner needs the truth to help you win..."></textarea>
+  <button class="btn-sub">🔔 RING THE BELL — SUBMIT</button>
+</div>
+
+<script>
+let p=0;const pe=document.getElementById('ldPct');
+const iv=setInterval(()=>{p+=Math.random()*11+4;if(p>=100){p=100;clearInterval(iv);setTimeout(()=>document.getElementById('loader').classList.add('out'),600);}pe.textContent=Math.floor(p)+'%';},110);
+function sw(el,id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));el.classList.add('on');document.getElementById(id).classList.add('on');}
+document.querySelectorAll('.ex-chk').forEach(c=>c.addEventListener('click',()=>{c.classList.toggle('done');c.textContent=c.classList.contains('done')?'✓':'';}));
+</script>
+</body>
+</html>
